@@ -112,6 +112,21 @@ def test_resolve_script_three_sources(tmp_path):
     assert err and "no saved playbook named 'nope'" in err and "enrich-leads" in err
 
 
+def test_resolve_script_invalid_utf8(tmp_path):
+    from framework.tools.playbook_tools import _resolve_script
+
+    path = tmp_path / "broken.play.py"
+    path.write_bytes(b"\xff")
+    for explicit_path, saved_name, error_prefix in (
+        (str(path), None, "failed to read playbook_path:"),
+        (None, "broken", "failed to read saved playbook:"),
+    ):
+        script, source, error = _resolve_script(None, explicit_path, saved_name, tmp_path)
+        assert script == ""
+        assert source is None
+        assert error is not None and error.startswith(error_prefix)
+
+
 def test_resolve_concurrency_queen_declared():
     """The queen programs concurrency in meta; we honor it, rejecting only when
     it exceeds the hard ceiling."""

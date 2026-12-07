@@ -788,7 +788,7 @@ def _resolve_script(
             return "", None, f"playbook_path '{playbook_path}' does not exist or is not a file."
         try:
             return p.read_text(encoding="utf-8"), str(p), None
-        except OSError as exc:
+        except (OSError, UnicodeDecodeError) as exc:
             return "", None, f"failed to read playbook_path: {exc}"
 
     if playbook_name:
@@ -798,7 +798,7 @@ def _resolve_script(
             return "", None, (f"no saved playbook named '{playbook_name}'. Saved playbooks in this colony: {saved or '(none yet)'}.")
         try:
             return p.read_text(encoding="utf-8"), str(p), None
-        except OSError as exc:
+        except (OSError, UnicodeDecodeError) as exc:
             return "", None, f"failed to read saved playbook: {exc}"
 
     return "", None, "Provide `playbook` (inline script), `playbook_path`, or `playbook_name`."
